@@ -2,18 +2,21 @@
   "name": "emfold",
   "private": true,
   "version": "0.1.0",
-  "type": "module",
+  "workspaces": [
+    "frontend",
+    "backend"
+  ],
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview"
+    "setup:env": "node scripts/setup-env.js",
+    "start": "npm --workspace frontend run start",
+    "dev": "npm --workspace frontend run dev",
+    "build": "npm --workspace frontend run build",
+    "preview": "npm --workspace frontend run preview",
+    "api": "npm --workspace backend run start",
+    "api:dev": "npm --workspace backend run dev",
+    "db:init": "npm --workspace backend run db:init"
   },
   "dependencies": {
-    "@vitejs/plugin-react": "^4.3.4",
-    "framer-motion": "^11.18.2",
-    "vite": "^6.0.5",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1"
-  },
-  "devDependencies": {}
+    "mongodb": "^7.3.0"
+  }
 }

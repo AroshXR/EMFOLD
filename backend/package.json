@@ -1,0 +1,23 @@
+{
+  "name": "@emfold/backend",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "setup:env": "node ../scripts/setup-env.js",
+    "start": "node index.js",
+    "dev": "nodemon --watch . --ext js,json --exec \"node index.js\"",
+    "db:init": "node schema.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "jsonwebtoken": "^9.0.3",
+    "mongodb": "^6.21.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}

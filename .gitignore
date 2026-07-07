@@ -9,6 +9,10 @@ dist/
 .env.*
 !.env.example
 
+# Local backend development data
+backend/.data/
+backend/uploads/
+
 # Logs
 *.log
 npm-debug.log*
