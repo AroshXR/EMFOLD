@@ -27,15 +27,6 @@ const stagger = {
   },
 };
 
-const openingTracks = [
-  "01.INTELLIGENT CARRY",
-  "02.LEATHER CORE",
-  "03.PRIVATE SIGNAL",
-  "04.EDITION ACCESS",
-  "05.SECURE FOLD",
-  "06.EMFOLD OS",
-];
-
 const romanTracks = [
   "I.LAUNCH",
   "II.CRAFT",
@@ -978,16 +969,6 @@ function Opening() {
   return (
     <section className="opening section-snap" aria-labelledby="opening-title">
       <OpeningThreeScene />
-      <motion.div
-        className="opening-rail opening-rail-top"
-        variants={stagger}
-        initial="hidden"
-        animate="visible"
-      >
-        {openingTracks.map((item) => (
-          <motion.span key={item} variants={fadeUp}>{item}</motion.span>
-        ))}
-      </motion.div>
 
       <motion.div
         className="opening-core"
