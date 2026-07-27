@@ -40,6 +40,30 @@ export function toPositiveInteger(value, fallback = 1) {
   return parsed;
 }
 
+const supportedCurrencies = (() => {
+  try {
+    return typeof Intl.supportedValuesOf === "function"
+      ? new Set(Intl.supportedValuesOf("currency"))
+      : null;
+  } catch {
+    return null;
+  }
+})();
+
+export function normalizeCurrency(value) {
+  const currency = String(value || "").trim().toUpperCase();
+
+  if (!/^[A-Z]{3}$/.test(currency)) {
+    return null;
+  }
+
+  if (supportedCurrencies && !supportedCurrencies.has(currency)) {
+    return null;
+  }
+
+  return currency;
+}
+
 export function publicUser(user) {
   return {
     id: user.id ?? String(user._id),

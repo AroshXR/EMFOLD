@@ -22,7 +22,9 @@ than server-rendered templates.
 From the repo root:
 
 1. Copy `backend/.env.example` to `backend/.env`.
-2. Set `MONGODB_URI` to your MongoDB Atlas connection string.
+2. Set `MONGODB_URI` to your MongoDB Atlas connection string. Checkout uses
+   MongoDB transactions, so the database must be Atlas, a replica set, or a
+   sharded cluster rather than a standalone `mongod`.
 3. Set a strong `JWT_SECRET`.
 4. Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` for the single admin login.
    The configured admin is created or updated by `npm run db:init`, and also
@@ -56,13 +58,15 @@ Products:
 
 Customer:
 - `GET /api/cart`
+- `POST /api/cart/merge`
 - `POST /api/cart/items`
 - `PATCH /api/cart/items/:productId`
 - `DELETE /api/cart/items/:productId`
 - `DELETE /api/cart`
 - `GET /api/orders`
 - `GET /api/orders/:id`
-- `POST /api/checkout/dummy-payment`
+- `POST /api/checkout/dummy-payment` (requires a stable `checkoutKey` and the
+  displayed cart's `expectedCartFingerprint` in the JSON body)
 
 Admin:
 - `GET /api/admin/dashboard`

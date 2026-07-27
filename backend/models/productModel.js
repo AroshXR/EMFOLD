@@ -10,7 +10,13 @@ export function mapProduct(product) {
     currency: product.currency,
     stockQuantity: product.stockQuantity,
     imageUrl: product.imageUrl,
+    imageUrls: Array.isArray(product.imageUrls)
+      ? product.imageUrls
+      : product.imageUrl
+        ? [product.imageUrl]
+        : [],
     isActive: product.isActive,
+    isDeleted: Boolean(product.isDeleted),
     createdAt: product.createdAt,
     updatedAt: product.updatedAt,
   };
@@ -41,7 +47,7 @@ export async function findProductByIdOrSlug(idOrSlug, { activeOnly = true } = {}
   return products.findOne(query);
 }
 
-export async function findProductById(productId, { activeOnly = false } = {}) {
+export async function findProductById(productId, { activeOnly = false, session } = {}) {
   const { products } = await collections();
   const query = { _id: productId };
 
@@ -49,7 +55,7 @@ export async function findProductById(productId, { activeOnly = false } = {}) {
     query.isActive = true;
   }
 
-  return products.findOne(query);
+  return products.findOne(query, { session });
 }
 
 export async function listProducts({ includeInactive = false } = {}) {
@@ -65,6 +71,7 @@ export async function createProductRecord(product) {
   const result = await products.insertOne({
     ...product,
     isActive: true,
+    isDeleted: false,
     createdAt: now,
     updatedAt: now,
   });
@@ -92,7 +99,7 @@ export async function deactivateProduct(productId) {
 
   return products.findOneAndUpdate(
     { _id: productId },
-    { $set: { isActive: false, updatedAt: new Date() } },
+    { $set: { isActive: false, isDeleted: true, deletedAt: new Date(), updatedAt: new Date() } },
     { returnDocument: "after" },
   );
 }

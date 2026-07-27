@@ -7,6 +7,7 @@ import { healthRouter } from "./routes/health.js";
 import { checkoutRouter, ordersRouter } from "./routes/orders.js";
 import { adminProductsRouter, productsRouter } from "./routes/products.js";
 import { uploadsRoot } from "./productImages.js";
+import { adminInquiriesRouter, inquiriesRouter } from "./routes/inquiries.js";
 import { sendError } from "./utils.js";
 
 function isMongoConnectionError(error) {
@@ -18,16 +19,18 @@ export function createApp() {
   const corsOrigin = process.env.CORS_ORIGIN ?? "http://127.0.0.1:5173";
 
   app.use(cors({ origin: corsOrigin, credentials: true }));
-  app.use(express.json({ limit: "8mb" }));
+  app.use(express.json({ limit: "36mb" }));
   app.use("/uploads", express.static(uploadsRoot));
 
   app.use("/api/health", healthRouter);
   app.use("/api/auth", authRouter);
   app.use("/api/products", productsRouter);
+  app.use("/api/inquiries", inquiriesRouter);
   app.use("/api/cart", cartRouter);
   app.use("/api/orders", ordersRouter);
   app.use("/api/checkout", checkoutRouter);
   app.use("/api/admin/products", adminProductsRouter);
+  app.use("/api/admin/inquiries", adminInquiriesRouter);
   app.use("/api/admin", adminRouter);
 
   app.use((_req, res) => {

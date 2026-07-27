@@ -9,6 +9,7 @@ export function mapOrder(order) {
     subtotalCents: order.subtotalCents,
     totalCents: order.totalCents,
     currency: order.currency,
+    paymentMethod: order.paymentMethod || "cash_on_delivery",
     shippingAddress: order.shippingAddress,
     createdAt: order.createdAt,
     updatedAt: order.updatedAt,
@@ -20,6 +21,18 @@ export function mapOrder(order) {
       quantity: item.quantity,
       lineTotalCents: item.unitPriceCents * item.quantity,
     })),
+  };
+}
+
+export function mapPayment(payment) {
+  if (!payment) {
+    return null;
+  }
+
+  return {
+    provider: payment.provider,
+    status: payment.status,
+    transactionRef: payment.transactionRef,
   };
 }
 
@@ -35,13 +48,25 @@ export async function findUserOrderById(orderId, userId) {
   return orders.findOne({ _id: orderId, userId });
 }
 
-export async function findOrderById(orderId) {
+export async function findOrderById(orderId, { session } = {}) {
   const { orders } = await collections();
 
-  return orders.findOne({ _id: orderId });
+  return orders.findOne({ _id: orderId }, { session });
 }
 
-export async function decrementProductStock(items, updatedAt) {
+export async function findOrderByCheckoutKey(userId, checkoutKey, { session } = {}) {
+  const { orders } = await collections();
+
+  return orders.findOne({ userId, checkoutKey }, { session });
+}
+
+export async function findPaymentByOrderId(orderId, { session } = {}) {
+  const { payments } = await collections();
+
+  return payments.findOne({ orderId }, { session });
+}
+
+export async function decrementProductStock(items, updatedAt, { session } = {}) {
   const { products } = await collections();
 
   for (const item of items) {
@@ -49,6 +74,7 @@ export async function decrementProductStock(items, updatedAt) {
     const result = await products.updateOne(
       { _id: productId, stockQuantity: { $gte: item.quantity } },
       { $inc: { stockQuantity: -item.quantity }, $set: { updatedAt } },
+      { session },
     );
 
     if (!result.matchedCount) {
@@ -59,7 +85,14 @@ export async function decrementProductStock(items, updatedAt) {
   return null;
 }
 
-export async function createOrder({ userId, cart, shippingAddress, createdAt }) {
+export async function createOrder({
+  userId,
+  cart,
+  checkoutKey,
+  shippingAddress,
+  createdAt,
+  session,
+}) {
   const { orders } = await collections();
   const orderItems = cart.items.map((item) => ({
     _id: randomUUID(),
@@ -71,8 +104,11 @@ export async function createOrder({ userId, cart, shippingAddress, createdAt }) 
   }));
   const orderDocument = {
     userId,
-    status: "paid",
-    paymentStatus: "paid",
+    checkoutKey,
+    cartFingerprint: cart.fingerprint,
+    status: "pending",
+    paymentStatus: "cod_pending",
+    paymentMethod: "cash_on_delivery",
     subtotalCents: cart.subtotalCents,
     totalCents: cart.subtotalCents,
     currency: cart.currency,
@@ -81,29 +117,35 @@ export async function createOrder({ userId, cart, shippingAddress, createdAt }) 
     createdAt,
     updatedAt: createdAt,
   };
-  const orderResult = await orders.insertOne(orderDocument);
+  const orderResult = await orders.insertOne(orderDocument, { session });
 
   return orderResult.insertedId;
 }
 
-export async function createPayment({ orderId, userId, amountCents, createdAt }) {
+export async function createPayment({
+  orderId,
+  userId,
+  amountCents,
+  currency,
+  createdAt,
+  session,
+  provider = "cash_on_delivery",
+  status = "pending",
+}) {
   const { payments } = await collections();
-  const transactionRef = `dummy_${Date.now()}_${randomUUID()}`;
+  const transactionRef = `cod_${Date.now()}_${randomUUID()}`;
   const paymentDocument = {
     orderId,
     userId,
-    provider: "dummy",
-    status: "paid",
+    provider,
+    status,
     transactionRef,
     amountCents,
+    currency,
     createdAt,
   };
 
-  await payments.insertOne(paymentDocument);
+  await payments.insertOne(paymentDocument, { session });
 
-  return {
-    provider: "dummy",
-    status: "paid",
-    transactionRef,
-  };
+  return mapPayment(paymentDocument);
 }

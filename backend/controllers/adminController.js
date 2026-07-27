@@ -1,18 +1,37 @@
 import {
   findAdminOrderById,
   getDashboardSummary,
+  getRevenueReport,
   listAdminOrders,
   listCustomers,
   mapAdminOrder,
+  resetRevenueCycle,
   updateOrderStatus,
 } from "../models/adminModel.js";
 import { publicUser, sendError } from "../utils.js";
 import { toObjectId } from "../db.js";
 
-const allowedStatuses = new Set(["pending", "paid", "failed", "cancelled", "fulfilled"]);
+const allowedStatuses = new Set([
+  "pending",
+  "confirmed",
+  "dispatched",
+  "delivered",
+  "cancelled",
+  "paid",
+  "fulfilled",
+]);
 
 export async function getDashboard(_req, res) {
   return res.json(await getDashboardSummary());
+}
+
+export async function resetRevenue(_req, res) {
+  const resetAt = await resetRevenueCycle();
+  return res.json({ resetAt });
+}
+
+export async function getRevenue(_req, res) {
+  return res.json(await getRevenueReport());
 }
 
 export async function getCustomers(_req, res) {

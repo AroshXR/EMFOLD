@@ -74,7 +74,20 @@ export async function collections() {
     cartItems: db.collection("cartItems"),
     orders: db.collection("orders"),
     payments: db.collection("payments"),
+    settings: db.collection("settings"),
+    inquiries: db.collection("inquiries"),
   };
+}
+
+export async function withDatabaseTransaction(operation) {
+  await connectDatabase();
+  const session = client.startSession();
+
+  try {
+    return await session.withTransaction(() => operation(session));
+  } finally {
+    await session.endSession();
+  }
 }
 
 export async function checkDatabase() {

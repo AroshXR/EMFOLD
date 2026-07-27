@@ -4,13 +4,14 @@ import { asyncHandler, sendError } from "../utils.js";
 
 const configuredJwtSecret = process.env.JWT_SECRET;
 const usesPlaceholderJwtSecret = configuredJwtSecret === "replace-with-a-long-random-secret";
-const JWT_SECRET = configuredJwtSecret && !usesPlaceholderJwtSecret
-  ? configuredJwtSecret
-  : "emfold-development-secret-change-me";
 
 if (!configuredJwtSecret || usesPlaceholderJwtSecret) {
-  console.warn("JWT_SECRET is not configured. Using a development-only fallback secret.");
+  throw new Error(
+    "JWT_SECRET must be configured with a private value before the API can start.",
+  );
 }
+
+const JWT_SECRET = configuredJwtSecret;
 
 export function signToken(user) {
   return jwt.sign(

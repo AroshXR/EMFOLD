@@ -1,6 +1,6 @@
 ﻿import { Router } from "express";
 import {
-  dummyPayment,
+  cashOnDelivery,
   getUserOrder,
   getUserOrders,
 } from "../controllers/orderController.js";
@@ -16,4 +16,4 @@ checkoutRouter.use(requireAuth, requireRole("customer"));
 ordersRouter.get("/", asyncHandler(getUserOrders));
 ordersRouter.get("/:id", asyncHandler(getUserOrder));
 
-checkoutRouter.post("/dummy-payment", asyncHandler(dummyPayment));
+checkoutRouter.post("/cash-on-delivery", asyncHandler(cashOnDelivery));
